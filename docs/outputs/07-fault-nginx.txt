@@ -1,0 +1,25 @@
+$ kubectl get pods -n d4qorh -l app=nginx-frontend
+NAME                             READY   STATUS    RESTARTS   AGE
+nginx-frontend-8dc66cdd6-pgvjl   1/1     Running   0          16m
+
+$ kubectl delete pod nginx-frontend-8dc66cdd6-pgvjl -n d4qorh --wait=false
+pod "nginx-frontend-8dc66cdd6-pgvjl" deleted from d4qorh namespace
+
+$ curl -s -o /dev/null -w "HTTP %{http_code}\n" http://localhost:31742/
+HTTP 000
+
+$ kubectl get pods -n d4qorh -l app=nginx-frontend
+NAME                             READY   STATUS              RESTARTS   AGE
+nginx-frontend-8dc66cdd6-pgvjl   1/1     Terminating         0          16m
+nginx-frontend-8dc66cdd6-t2l6m   0/1     ContainerCreating   0          0s
+
+$ kubectl get pods -n d4qorh -l app=nginx-frontend
+NAME                             READY   STATUS    RESTARTS   AGE
+nginx-frontend-8dc66cdd6-t2l6m   1/1     Running   0          62s
+
+$ curl -s -o /dev/null -w "HTTP %{http_code}\n" http://localhost:31742/
+HTTP 200
+
+$ curl -s http://localhost:31742/api/message
+{"application":"Kubernetes homework","message":"Hello from Python!"}
+

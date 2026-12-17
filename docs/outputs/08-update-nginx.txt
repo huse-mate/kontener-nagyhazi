@@ -1,0 +1,21 @@
+$ curl -s http://localhost:31742/ | grep '<h1>'
+  <h1>Kubernetes homework - two-tier web app</h1>
+
+$ grep '<h1>' k8s/nginx-configmap.yaml
+      <h1>Kubernetes homework - two-tier web app (D4QORH, updated page)</h1>
+
+$ kubectl apply -f k8s/nginx-configmap.yaml
+configmap/nginx-config configured
+
+$ kubectl -n d4qorh rollout restart deployment/nginx-frontend
+deployment.apps/nginx-frontend restarted
+
+$ kubectl -n d4qorh rollout status deployment/nginx-frontend
+Waiting for deployment "nginx-frontend" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "nginx-frontend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "nginx-frontend" rollout to finish: 1 old replicas are pending termination...
+deployment "nginx-frontend" successfully rolled out
+
+$ curl -s http://localhost:31742/ | grep '<h1>'
+  <h1>Kubernetes homework - two-tier web app (D4QORH, updated page)</h1>
+

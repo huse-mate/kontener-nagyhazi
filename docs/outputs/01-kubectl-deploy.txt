@@ -1,0 +1,37 @@
+$ kubectl create namespace d4qorh
+namespace/d4qorh created
+
+$ kubectl apply -f k8s/
+configmap/load-generator-config created
+deployment.apps/python-load-generator created
+configmap/nginx-config created
+deployment.apps/nginx-frontend created
+service/nginx-frontend created
+deployment.apps/python-backend created
+horizontalpodautoscaler.autoscaling/python-hpa created
+service/python-backend created
+
+$ kubectl get all -n d4qorh
+NAME                                         READY   STATUS    RESTARTS   AGE
+pod/nginx-frontend-8dc66cdd6-pgvjl           1/1     Running   0          11s
+pod/python-backend-769b8f68dd-bj6mc          1/1     Running   0          11s
+pod/python-backend-769b8f68dd-c5rfr          1/1     Running   0          11s
+pod/python-load-generator-6684c4f644-4qcd6   1/1     Running   0          11s
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/nginx-frontend   NodePort    10.43.113.77    <none>        80:31742/TCP   12s
+service/python-backend   ClusterIP   10.43.115.117   <none>        8742/TCP       12s
+
+NAME                                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/nginx-frontend          1/1     1            1           12s
+deployment.apps/python-backend          2/2     2            2           12s
+deployment.apps/python-load-generator   1/1     1            1           12s
+
+NAME                                               DESIRED   CURRENT   READY   AGE
+replicaset.apps/nginx-frontend-8dc66cdd6           1         1         1       12s
+replicaset.apps/python-backend-769b8f68dd          2         2         2       12s
+replicaset.apps/python-load-generator-6684c4f644   1         1         1       12s
+
+NAME                                             REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/python-hpa   Deployment/python-backend   cpu: <unknown>/50%   2         5         0          12s
+

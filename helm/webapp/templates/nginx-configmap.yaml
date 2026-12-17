@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+data:
+  default.conf: |
+    server {
+        listen 80;
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+        }
+        location /api/ {
+            proxy_pass http://python-backend:{{ .Values.python.service.port }};
+            proxy_read_timeout 60s;
+        }
+        location = /health {
+            proxy_pass http://python-backend:{{ .Values.python.service.port }};
+        }
+    }
+  index.html: |
+    {{- .Files.Get "files/index.html" | nindent 4 }}

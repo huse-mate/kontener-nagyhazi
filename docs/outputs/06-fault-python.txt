@@ -1,0 +1,43 @@
+$ kubectl get pods -n d4qorh -l app=python-backend
+NAME                              READY   STATUS    RESTARTS   AGE
+python-backend-5cfbb68c57-69nnk   1/1     Running   0          119s
+python-backend-5cfbb68c57-ddcjd   1/1     Running   0          2m14s
+python-backend-5cfbb68c57-n7hgg   1/1     Running   0          2m14s
+python-backend-5cfbb68c57-nmdf5   1/1     Running   0          9m12s
+python-backend-5cfbb68c57-rvb6r   1/1     Running   0          9m13s
+
+$ kubectl delete pod python-backend-5cfbb68c57-69nnk -n d4qorh --wait=false
+pod "python-backend-5cfbb68c57-69nnk" deleted from d4qorh namespace
+
+$ kubectl get pods -n d4qorh -l app=python-backend
+NAME                              READY   STATUS              RESTARTS   AGE
+python-backend-5cfbb68c57-69nnk   1/1     Terminating         0          2m
+python-backend-5cfbb68c57-ddcjd   1/1     Running             0          2m15s
+python-backend-5cfbb68c57-n7hgg   1/1     Running             0          2m15s
+python-backend-5cfbb68c57-nmdf5   1/1     Running             0          9m13s
+python-backend-5cfbb68c57-psjvh   0/1     ContainerCreating   0          1s
+python-backend-5cfbb68c57-rvb6r   1/1     Running             0          9m14s
+
+$ kubectl get pods -n d4qorh -l app=python-backend
+NAME                              READY   STATUS    RESTARTS   AGE
+python-backend-5cfbb68c57-ddcjd   1/1     Running   0          2m23s
+python-backend-5cfbb68c57-n7hgg   1/1     Running   0          2m23s
+python-backend-5cfbb68c57-nmdf5   1/1     Running   0          9m21s
+python-backend-5cfbb68c57-psjvh   1/1     Running   0          9s
+python-backend-5cfbb68c57-rvb6r   1/1     Running   0          9m22s
+
+$ kubectl get hpa -n d4qorh
+NAME         REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 20%/50%   2         5         5          16m
+
+$ for i in 1 2 3 4 5; do curl -s http://localhost:31742/api/info; done
+{"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+{"hostname":"python-backend-5cfbb68c57-n7hgg","version":"1.0"}
+{"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+{"hostname":"python-backend-5cfbb68c57-psjvh","version":"1.0"}
+{"hostname":"python-backend-5cfbb68c57-psjvh","version":"1.0"}
+
+$ kubectl -n d4qorh run tmp --rm -i --restart=Never --image=curlimages/curl -- curl -s http://python-backend:8742/api/message
+{"application":"Kubernetes homework","message":"Hello from Python!"}
+pod "tmp" deleted from d4qorh namespace
+

@@ -1,0 +1,14 @@
+$ helm uninstall webapp -n d4qorh
+release "webapp" uninstalled
+
+$ helm list -n d4qorh
+NAME	NAMESPACE	REVISION	UPDATED	STATUS	CHART	APP VERSION
+
+$ kubectl get all,configmap,hpa -n d4qorh
+NAME                         DATA   AGE
+configmap/kube-root-ca.crt   1      41s
+
+$ kubectl get namespace d4qorh
+NAME     STATUS   AGE
+d4qorh   Active   41s
+

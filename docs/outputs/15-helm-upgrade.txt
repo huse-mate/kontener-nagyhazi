@@ -1,0 +1,51 @@
+$ grep -A4 '  config:' helm/webapp/values.yaml
+  config:
+    requestInterval: 5
+    computeDuration: 5
+    concurrentRequests: 3
+
+$ ./deploy.sh | head -8
+Release webapp exists -> upgrading
+Release "webapp" has been upgraded. Happy Helming!
+NAME: webapp
+LAST DEPLOYED: Thu Dec 17 16:59:03 2026
+NAMESPACE: d4qorh
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+
+$ helm list -n d4qorh
+NAME  	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART         	APP VERSION
+webapp	d4qorh   	2       	2026-12-17 16:59:03.305387272 +0100 CET	deployed	d4qorhhw-1.0.0	1.0        
+
+$ helm history webapp -n d4qorh
+REVISION	UPDATED                 	STATUS    	CHART         	APP VERSION	DESCRIPTION     
+1       	Thu Dec 17 16:58:53 2026	superseded	d4qorhhw-1.0.0	1.0        	Install complete
+2       	Thu Dec 17 16:59:03 2026	deployed  	d4qorhhw-1.0.0	1.0        	Upgrade complete
+
+$ helm get values webapp -n d4qorh --all | sed -n '/loadGenerator/,/replicas/p'
+loadGenerator:
+  config:
+    computeDuration: 5
+    concurrentRequests: 3
+    requestInterval: 5
+  replicas: 1
+
+$ kubectl -n d4qorh get configmap load-generator-config -o jsonpath='{.data}'; echo
+{"BACKEND_URL":"http://python-backend:8742","COMPUTE_DURATION":"5","CONCURRENT_REQUESTS":"3","REQUEST_INTERVAL":"5"}
+
+$ kubectl -n d4qorh get pods -l app=python-load-generator
+NAME                                  READY   STATUS    RESTARTS   AGE
+python-load-generator-6fbb657-pxsbr   1/1     Running   0          20s
+
+$ kubectl -n d4qorh logs deploy/python-load-generator | head -1
+load-generator: url=http://python-backend:8742/api/compute interval=5.0s duration=5.0s concurrency=3
+
+$ kubectl -n d4qorh logs deploy/python-load-generator --timestamps | sed -n '2,7p'
+2026-12-17T15:59:09.330115586Z 200 python-backend-769b8f68dd-hknpt 5.0s
+2026-12-17T15:59:09.330122630Z 200 python-backend-769b8f68dd-hknpt 5.01s
+2026-12-17T15:59:09.515155056Z 200 python-backend-769b8f68dd-hknpt 5.0s
+2026-12-17T15:59:19.518648880Z 200 python-backend-769b8f68dd-h5tl2 5.0s
+2026-12-17T15:59:19.518653909Z 200 python-backend-769b8f68dd-hknpt 5.0s
+2026-12-17T15:59:19.582468765Z 200 python-backend-769b8f68dd-h5tl2 5.05s
+

@@ -1,0 +1,170 @@
+$ ./deploy.sh
+Release webapp not found -> installing
+NAME: webapp
+LAST DEPLOYED: Thu Dec 17 16:58:53 2026
+NAMESPACE: d4qorh
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NAME: webapp
+LAST DEPLOYED: Thu Dec 17 16:58:53 2026
+NAMESPACE: d4qorh
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+RESOURCES:
+==> v1/ConfigMap
+NAME                    DATA   AGE
+load-generator-config   4      1s
+nginx-config   2     1s
+
+==> v1/Service
+NAME             TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+nginx-frontend   NodePort   10.43.123.235   <none>        80:31742/TCP   1s
+python-backend   ClusterIP   10.43.244.97   <none>   8742/TCP   1s
+
+==> v1/Deployment
+NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
+python-load-generator   0/1     0            0           1s
+nginx-frontend   0/1   1     0     1s
+python-backend   0/2   2     0     1s
+
+==> v1/Pod(related)
+NAME                                     READY   STATUS              RESTARTS   AGE
+python-load-generator-5898f57c44-6hrch   0/1     ContainerCreating   0          0s
+nginx-frontend-659d945fc-jgnkn   0/1   ContainerCreating   0     0s
+python-backend-769b8f68dd-h5tl2   0/1   ContainerCreating   0     0s
+python-backend-769b8f68dd-hknpt   0/1   ContainerCreating   0     0s
+
+==> v2/HorizontalPodAutoscaler
+NAME         REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: <unknown>/50%   2         5         0          1s
+
+
+TEST SUITE: None
+
+$ helm list -n d4qorh
+NAME  	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART         	APP VERSION
+webapp	d4qorh   	1       	2026-12-17 16:58:53.519463803 +0100 CET	deployed	d4qorhhw-1.0.0	1.0        
+
+$ helm status webapp -n d4qorh
+NAME: webapp
+LAST DEPLOYED: Thu Dec 17 16:58:53 2026
+NAMESPACE: d4qorh
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+RESOURCES:
+==> v1/Service
+NAME             TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+nginx-frontend   NodePort   10.43.123.235   <none>        80:31742/TCP   2s
+python-backend   ClusterIP   10.43.244.97   <none>   8742/TCP   2s
+
+==> v1/Deployment
+NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
+python-load-generator   1/1     1            1           2s
+nginx-frontend   1/1   1     1     2s
+python-backend   2/2   2     2     2s
+
+==> v1/Pod(related)
+NAME                                     READY   STATUS    RESTARTS   AGE
+python-load-generator-5898f57c44-6hrch   1/1     Running   0          1s
+nginx-frontend-659d945fc-jgnkn   1/1   Running   0     1s
+python-backend-769b8f68dd-h5tl2   1/1   Running   0     1s
+python-backend-769b8f68dd-hknpt   1/1   Running   0     1s
+
+==> v2/HorizontalPodAutoscaler
+NAME         REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: <unknown>/50%   2         5         0          2s
+
+==> v1/ConfigMap
+NAME                    DATA   AGE
+load-generator-config   4      2s
+nginx-config   2     2s
+
+
+TEST SUITE: None
+
+$ helm get values webapp -n d4qorh --all
+COMPUTED VALUES:
+hpa:
+  maxReplicas: 5
+  minReplicas: 2
+  targetCPUUtilizationPercentage: 50
+loadGenerator:
+  config:
+    computeDuration: 5
+    concurrentRequests: 3
+    requestInterval: 1
+  replicas: 1
+  resources:
+    limits:
+      cpu: 200m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+nginx:
+  image: nginx:1.27
+  replicas: 1
+  resources:
+    limits:
+      cpu: 250m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+  service:
+    nodePort: 31742
+    type: NodePort
+python:
+  image:
+    repository: python-homework
+    tag: "1.0"
+  replicas: 2
+  resources:
+    limits:
+      cpu: 500m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  service:
+    port: 8742
+
+$ kubectl get all,configmap -n d4qorh
+NAME                                         READY   STATUS    RESTARTS   AGE
+pod/nginx-frontend-659d945fc-jgnkn           1/1     Running   0          1s
+pod/python-backend-769b8f68dd-h5tl2          1/1     Running   0          1s
+pod/python-backend-769b8f68dd-hknpt          1/1     Running   0          1s
+pod/python-load-generator-5898f57c44-6hrch   1/1     Running   0          1s
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/nginx-frontend   NodePort    10.43.123.235   <none>        80:31742/TCP   2s
+service/python-backend   ClusterIP   10.43.244.97    <none>        8742/TCP       2s
+
+NAME                                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/nginx-frontend          1/1     1            1           2s
+deployment.apps/python-backend          2/2     2            2           2s
+deployment.apps/python-load-generator   1/1     1            1           2s
+
+NAME                                               DESIRED   CURRENT   READY   AGE
+replicaset.apps/nginx-frontend-659d945fc           1         1         1       2s
+replicaset.apps/python-backend-769b8f68dd          2         2         2       2s
+replicaset.apps/python-load-generator-5898f57c44   1         1         1       2s
+
+NAME                                             REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/python-hpa   Deployment/python-backend   cpu: <unknown>/50%   2         5         0          2s
+
+NAME                              DATA   AGE
+configmap/kube-root-ca.crt        1      3s
+configmap/load-generator-config   4      3s
+configmap/nginx-config            2      3s
+
+$ curl -s http://localhost:31742/api/message
+{"application":"Kubernetes homework","message":"Hello from Python!"}
+
+$ kubectl -n d4qorh logs deploy/python-load-generator | head -1
+load-generator: url=http://python-backend:8742/api/compute interval=1.0s duration=5.0s concurrency=3
+

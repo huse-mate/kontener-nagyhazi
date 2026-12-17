@@ -1,0 +1,47 @@
+$ curl -s http://localhost:31742/
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Kubernetes homework</title></head>
+<body>
+  <h1>Kubernetes homework - two-tier web app</h1>
+  <button onclick="call('/api/message')">Message</button>
+  <button onclick="call('/api/info')">Info</button>
+  <button onclick="call('/api/compute?seconds=3')">Compute (3 s)</button>
+  <pre id="out"></pre>
+  <script>
+    async function call(path) {
+      document.getElementById('out').textContent = 'loading ' + path + ' ...';
+      const r = await fetch(path);
+      document.getElementById('out').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+  </script>
+</body>
+</html>
+
+$ curl -s http://localhost:31742/api/message
+{"application":"Kubernetes homework","message":"Hello from Python!"}
+
+$ for i in 1 2 3 4 5 6; do curl -s http://localhost:31742/api/info; done
+{"hostname":"python-backend-769b8f68dd-bj6mc","version":"1.0"}
+{"hostname":"python-backend-769b8f68dd-bj6mc","version":"1.0"}
+{"hostname":"python-backend-769b8f68dd-c5rfr","version":"1.0"}
+{"hostname":"python-backend-769b8f68dd-c5rfr","version":"1.0"}
+{"hostname":"python-backend-769b8f68dd-bj6mc","version":"1.0"}
+{"hostname":"python-backend-769b8f68dd-bj6mc","version":"1.0"}
+
+$ curl -s "http://localhost:31742/api/compute?seconds=3"
+{"calculation":"prime numbers","execution_time":3.0,"hostname":"python-backend-769b8f68dd-bj6mc","result":35383}
+
+$ curl -s "http://localhost:31742/api/compute?seconds=60"
+{"calculation":"prime numbers","execution_time":15.02,"hostname":"python-backend-769b8f68dd-bj6mc","result":85352}
+
+$ curl -si http://localhost:31742/health
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Thu, 17 Dec 2026 15:24:07 GMT
+Content-Type: application/json
+Content-Length: 16
+Connection: keep-alive
+
+{"status":"ok"}
+

@@ -1,0 +1,48 @@
+$ kubectl -n d4qorh patch configmap load-generator-config -p '{"data":{"REQUEST_INTERVAL":"6","COMPUTE_DURATION":"1","CONCURRENT_REQUESTS":"1"}}'
+configmap/load-generator-config patched
+
+$ kubectl -n d4qorh rollout restart deployment/python-load-generator
+deployment.apps/python-load-generator restarted
+
+$ kubectl top pods -n d4qorh -l app=python-backend
+NAME                              CPU(cores)   MEMORY(bytes)   
+python-backend-5cfbb68c57-nmdf5   51m          22Mi            
+python-backend-5cfbb68c57-rvb6r   1m           22Mi            
+
+$ kubectl get hpa -n d4qorh
+NAME         REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 26%/50%   2         5         2          22m
+
+$ kubectl top pods -n d4qorh -l app=python-backend
+NAME                              CPU(cores)   MEMORY(bytes)   
+python-backend-5cfbb68c57-nmdf5   1m           22Mi            
+python-backend-5cfbb68c57-rvb6r   45m          22Mi            
+
+$ kubectl get hpa -n d4qorh
+NAME         REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 23%/50%   2         5         2          23m
+
+$ kubectl top pods -n d4qorh -l app=python-backend
+NAME                              CPU(cores)   MEMORY(bytes)   
+python-backend-5cfbb68c57-nmdf5   20m          22Mi            
+python-backend-5cfbb68c57-rvb6r   53m          22Mi            
+
+$ kubectl get hpa -n d4qorh
+NAME         REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 36%/50%   2         5         2          24m
+
+$ kubectl top pods -n d4qorh -l app=python-backend
+NAME                              CPU(cores)   MEMORY(bytes)   
+python-backend-5cfbb68c57-nmdf5   1m           22Mi            
+python-backend-5cfbb68c57-rvb6r   39m          23Mi            
+
+$ kubectl get hpa -n d4qorh
+NAME         REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 20%/50%   2         5         2          24m
+
+$ kubectl -n d4qorh logs deploy/python-load-generator | head -4
+load-generator: url=http://python-backend:8742/api/compute interval=6.0s duration=1.0s concurrency=1
+200 python-backend-5cfbb68c57-rvb6r 1.03s
+200 python-backend-5cfbb68c57-rvb6r 1.0s
+200 python-backend-5cfbb68c57-rvb6r 1.0s
+

@@ -1,0 +1,79 @@
+$ curl -s http://localhost:31742/api/message
+{"application":"Kubernetes homework","message":"Hello from Python!"}
+
+$ kubectl -n d4qorh set image deployment/python-backend python=python-homework:2.0
+deployment.apps/python-backend image updated
+
+$ kubectl -n d4qorh rollout status deployment/python-backend
+Waiting for deployment "python-backend" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "python-backend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "python-backend" rollout to finish: 1 old replicas are pending termination...
+deployment "python-backend" successfully rolled out
+
+$ kubectl -n d4qorh rollout history deployment/python-backend
+deployment.apps/python-backend 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+
+
+$ kubectl get pods -n d4qorh -l app=python-backend -o wide
+NAME                              READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+python-backend-57c6fd7d9d-nm4gm   1/1     Running   0          19s   10.42.0.31   k3d-hw-server-0   <none>           <none>
+python-backend-57c6fd7d9d-qngv2   1/1     Running   0          17s   10.42.0.32   k3d-hw-server-0   <none>           <none>
+
+$ kubectl -n d4qorh get rs -l app=python-backend
+NAME                        DESIRED   CURRENT   READY   AGE
+python-backend-57c6fd7d9d   2         2         2       19s
+python-backend-5cfbb68c57   0         0         0       28m
+python-backend-769b8f68dd   0         0         0       34m
+
+$ curl -s http://localhost:31742/api/message
+{"application":"Kubernetes homework","message":"Hello from Python 2.0 (rolling update)!"}
+
+$ while true; do curl -s http://localhost:31742/api/info; sleep 0.5; done   # running during the rollout
+16:58:06 {"hostname":"python-backend-5cfbb68c57-rvb6r","version":"1.0"}
+16:58:07 {"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+16:58:07 {"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+16:58:08 {"hostname":"python-backend-5cfbb68c57-rvb6r","version":"1.0"}
+16:58:08 {"hostname":"python-backend-5cfbb68c57-rvb6r","version":"1.0"}
+16:58:09 {"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+16:58:09 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:10 {"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+16:58:10 {"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+16:58:11 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:11 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:12 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:12 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:13 {"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+16:58:13 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:14 {"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+16:58:14 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:15 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:15 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:16 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:16 {"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+16:58:17 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:17 {"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+16:58:18 {"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+16:58:18 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:19 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:19 {"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+16:58:20 {"hostname":"python-backend-5cfbb68c57-nmdf5","version":"1.0"}
+16:58:20 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:21 {"hostname":"python-backend-57c6fd7d9d-qngv2","version":"2.0"}
+16:58:21 {"hostname":"python-backend-57c6fd7d9d-qngv2","version":"2.0"}
+16:58:22 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:22 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:23 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:23 {"hostname":"python-backend-57c6fd7d9d-qngv2","version":"2.0"}
+16:58:24 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:24 {"hostname":"python-backend-57c6fd7d9d-qngv2","version":"2.0"}
+16:58:25 {"hostname":"python-backend-57c6fd7d9d-qngv2","version":"2.0"}
+16:58:25 {"hostname":"python-backend-57c6fd7d9d-nm4gm","version":"2.0"}
+16:58:26 {"hostname":"python-backend-57c6fd7d9d-qngv2","version":"2.0"}

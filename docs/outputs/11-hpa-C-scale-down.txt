@@ -1,0 +1,48 @@
+$ kubectl -n d4qorh scale deployment/python-load-generator --replicas=0
+deployment.apps/python-load-generator scaled
+
+$ kubectl get hpa -n d4qorh -w   (sampled every 30 s)
+          NAME         REFERENCE                   TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+16:52:05  python-hpa   Deployment/python-backend   cpu: 387%/50%   2     5     5     28m
+16:52:35  python-hpa   Deployment/python-backend   cpu: 150%/50%   2     5     5     29m
+16:53:05  python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     5     29m
+16:53:35  python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     5     30m
+16:54:05  python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     5     30m
+16:54:35  python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     5     31m
+16:55:05  python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     5     31m
+16:55:35  python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     5     32m
+16:56:06  python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     5     32m
+16:56:36  python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     5     33m
+16:57:06  python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     5     33m
+16:57:36  python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     5     34m
+
+$ kubectl get pods -n d4qorh
+NAME                              READY   STATUS    RESTARTS   AGE
+nginx-frontend-7f99bc5d85-9h4mp   1/1     Running   0          17m
+python-backend-5cfbb68c57-nmdf5   1/1     Running   0          27m
+python-backend-5cfbb68c57-rvb6r   1/1     Running   0          27m
+
+$ kubectl top pods -n d4qorh
+NAME                              CPU(cores)   MEMORY(bytes)   
+nginx-frontend-7f99bc5d85-9h4mp   0m           12Mi            
+python-backend-5cfbb68c57-nmdf5   1m           23Mi            
+python-backend-5cfbb68c57-rvb6r   1m           22Mi            
+
+$ kubectl describe hpa python-hpa -n d4qorh | sed -n '/Events/,$p'
+Events:
+  Type     Reason                        Age                  From                       Message
+  ----     ------                        ----                 ----                       -------
+  Warning  FailedGetResourceMetric       27m (x2 over 34m)    horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  27m (x2 over 34m)    horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Normal   SuccessfulRescale             27m                  horizontal-pod-autoscaler  New size: 3; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             20m                  horizontal-pod-autoscaler  New size: 5; reason: All metrics below target
+  Normal   SuccessfulRescale             15m                  horizontal-pod-autoscaler  New size: 4; reason: All metrics below target
+  Normal   SuccessfulRescale             13m                  horizontal-pod-autoscaler  New size: 3; reason: All metrics below target
+  Normal   SuccessfulRescale             9m12s (x3 over 33m)  horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             8m57s (x2 over 33m)  horizontal-pod-autoscaler  New size: 5; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             27s (x4 over 28m)    horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
+
+$ kubectl get hpa -n d4qorh
+NAME         REFERENCE                   TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 1%/50%   2         5         2          34m
+

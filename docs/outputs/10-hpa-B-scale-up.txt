@@ -1,0 +1,88 @@
+$ kubectl -n d4qorh patch configmap load-generator-config -p '{"data":{"REQUEST_INTERVAL":"1","COMPUTE_DURATION":"10","CONCURRENT_REQUESTS":"10"}}'
+configmap/load-generator-config patched
+
+$ kubectl -n d4qorh rollout restart deployment/python-load-generator
+deployment.apps/python-load-generator restarted
+
+$ kubectl get hpa -n d4qorh -w   (sampled every 15 s)
+NAME         REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+16:48:24  python-hpa   Deployment/python-backend   cpu: 20%/50%   2     5     2     24m
+16:48:39  python-hpa   Deployment/python-backend   cpu: 41%/50%   2     5     2     25m
+16:48:54  python-hpa   Deployment/python-backend   cpu: 189%/50%   2     5     2     25m
+16:49:09  python-hpa   Deployment/python-backend   cpu: 452%/50%   2     5     4     25m
+16:49:25  python-hpa   Deployment/python-backend   cpu: 440%/50%   2     5     5     25m
+16:49:40  python-hpa   Deployment/python-backend   cpu: 455%/50%   2     5     5     26m
+16:49:55  python-hpa   Deployment/python-backend   cpu: 321%/50%   2     5     5     26m
+16:50:10  python-hpa   Deployment/python-backend   cpu: 423%/50%   2     5     5     26m
+16:50:25  python-hpa   Deployment/python-backend   cpu: 364%/50%   2     5     5     26m
+16:50:40  python-hpa   Deployment/python-backend   cpu: 364%/50%   2     5     5     27m
+16:50:55  python-hpa   Deployment/python-backend   cpu: 418%/50%   2     5     5     27m
+16:51:10  python-hpa   Deployment/python-backend   cpu: 407%/50%   2     5     5     27m
+16:51:25  python-hpa   Deployment/python-backend   cpu: 377%/50%   2     5     5     27m
+16:51:40  python-hpa   Deployment/python-backend   cpu: 396%/50%   2     5     5     28m
+
+$ kubectl top pods -n d4qorh
+NAME                                     CPU(cores)   MEMORY(bytes)   
+nginx-frontend-7f99bc5d85-9h4mp          0m           12Mi            
+python-backend-5cfbb68c57-68lff          446m         23Mi            
+python-backend-5cfbb68c57-d79qm          440m         23Mi            
+python-backend-5cfbb68c57-l99th          429m         22Mi            
+python-backend-5cfbb68c57-nmdf5          456m         22Mi            
+python-backend-5cfbb68c57-rvb6r          444m         22Mi            
+python-load-generator-5f559986ff-ds77n   2m           21Mi            
+
+$ kubectl top nodes
+NAME              CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+k3d-hw-server-0   2214m        13%      803Mi           3%          
+
+$ kubectl get pods -n d4qorh -l app=python-backend
+NAME                              READY   STATUS    RESTARTS   AGE
+python-backend-5cfbb68c57-68lff   1/1     Running   0          3m12s
+python-backend-5cfbb68c57-d79qm   1/1     Running   0          2m56s
+python-backend-5cfbb68c57-l99th   1/1     Running   0          3m12s
+python-backend-5cfbb68c57-nmdf5   1/1     Running   0          21m
+python-backend-5cfbb68c57-rvb6r   1/1     Running   0          21m
+
+$ kubectl describe hpa python-hpa -n d4qorh
+Name:                                                  python-hpa
+Namespace:                                             d4qorh
+Labels:                                                <none>
+Annotations:                                           <none>
+CreationTimestamp:                                     Thu, 17 Dec 2026 16:23:28 +0100
+Reference:                                             Deployment/python-backend
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  443% (443m) / 50%
+Min replicas:                                          2
+Max replicas:                                          5
+Deployment pods:                                       5 current / 5 desired
+Conditions:
+  Type            Status  Reason               Message
+  ----            ------  ------               -------
+  AbleToScale     True    ScaleDownStabilized  recent recommendations were higher than current one, applying the highest recent recommendation
+  ScalingActive   True    ValidMetricFound     the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooManyReplicas      the desired replica count is more than the maximum replica count
+Events:
+  Type     Reason                        Age                  From                       Message
+  ----     ------                        ----                 ----                       -------
+  Warning  FailedGetResourceMetric       21m (x2 over 28m)    horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  21m (x2 over 28m)    horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Normal   SuccessfulRescale             21m                  horizontal-pod-autoscaler  New size: 3; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             14m                  horizontal-pod-autoscaler  New size: 5; reason: All metrics below target
+  Normal   SuccessfulRescale             9m42s                horizontal-pod-autoscaler  New size: 4; reason: All metrics below target
+  Normal   SuccessfulRescale             7m57s                horizontal-pod-autoscaler  New size: 3; reason: All metrics below target
+  Normal   SuccessfulRescale             7m12s (x3 over 22m)  horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
+  Normal   SuccessfulRescale             3m12s (x3 over 27m)  horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             2m57s (x2 over 27m)  horizontal-pod-autoscaler  New size: 5; reason: cpu resource utilization (percentage of request) above target
+
+$ kubectl -n d4qorh logs deploy/python-load-generator --tail=10
+200 python-backend-5cfbb68c57-nmdf5 10.03s
+200 python-backend-5cfbb68c57-nmdf5 10.03s
+200 python-backend-5cfbb68c57-d79qm 10.01s
+200 python-backend-5cfbb68c57-d79qm 10.01s
+200 python-backend-5cfbb68c57-68lff 10.0s
+200 python-backend-5cfbb68c57-68lff 10.0s
+200 python-backend-5cfbb68c57-d79qm 10.0s
+200 python-backend-5cfbb68c57-nmdf5 10.01s
+200 python-backend-5cfbb68c57-nmdf5 10.0s
+200 python-backend-5cfbb68c57-l99th 10.0s
+

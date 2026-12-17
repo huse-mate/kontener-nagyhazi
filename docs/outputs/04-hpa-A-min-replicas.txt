@@ -1,0 +1,24 @@
+$ kubectl get hpa -n d4qorh
+NAME         REFERENCE                   TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 1%/50%   2         5         2          13m
+
+$ kubectl get pods -n d4qorh
+NAME                                     READY   STATUS    RESTARTS   AGE
+nginx-frontend-8dc66cdd6-pgvjl           1/1     Running   0          12m
+python-backend-5cfbb68c57-nmdf5          1/1     Running   0          6m12s
+python-backend-5cfbb68c57-rvb6r          1/1     Running   0          6m13s
+python-load-generator-79d5cb885c-pxxqs   1/1     Running   0          6m13s
+
+$ kubectl top pods -n d4qorh
+NAME                                     CPU(cores)   MEMORY(bytes)   
+nginx-frontend-8dc66cdd6-pgvjl           0m           13Mi            
+python-backend-5cfbb68c57-nmdf5          1m           22Mi            
+python-backend-5cfbb68c57-rvb6r          9m           22Mi            
+python-load-generator-79d5cb885c-pxxqs   1m           19Mi            
+
+$ kubectl -n d4qorh logs deploy/python-load-generator --tail=4
+200 python-backend-5cfbb68c57-6z7ck 0.54s
+200 python-backend-5cfbb68c57-6z7ck 0.5s
+200 python-backend-5cfbb68c57-rvb6r 0.51s
+200 python-backend-5cfbb68c57-nmdf5 0.53s
+

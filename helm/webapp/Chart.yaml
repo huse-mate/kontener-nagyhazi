@@ -1,0 +1,6 @@
+apiVersion: v2
+name: d4qorhhw
+description: Two-tier web app (Nginx + Python) with load generator and HPA - D4QORH homework
+type: application
+version: 1.0.0
+appVersion: "1.0"
